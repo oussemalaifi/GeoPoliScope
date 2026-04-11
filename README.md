@@ -178,3 +178,4 @@ In production, replace the synthetic generator with direct API calls to:
 ## 📄 License
 
 MIT License — free to use, modify, and distribute with attribution.
+# GeoPoliScope
