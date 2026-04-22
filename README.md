@@ -168,7 +168,7 @@ In production, replace the synthetic generator with direct API calls to:
 
 ## 👤 Author
 
-**[Your Name]** — Data Analyst / Data Scientist
+Oussama LAIFI— Data Analyst / Data Scientist
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-blue?logo=linkedin)](https://linkedin.com/in/yourprofile)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-black?logo=github)](https://github.com/your-username)
