@@ -1,52 +1,52 @@
 # GeoPoliScope
 
-Pipeline data complet, de la génération des données au tableau de bord Streamlit, autour de la stabilité politique de 53 pays entre 1990 et 2025.
+An end-to-end data pipeline, from data generation to a Streamlit dashboard, on the political stability of 53 countries between 1990 and 2025.
 
-![Projection PCA des 53 pays en deux groupes](docs/clusters.png)
+![PCA projection of the 53 countries in two groups](docs/clusters.png)
 
-> **Les données sont simulées.** `generate_data.py` produit des séries plausibles à partir de paramètres fixés à la main. Le projet démontre une chaîne de traitement ; ses chiffres ne disent rien de la situation réelle d'un pays.
+> **The data is simulated.** `generate_data.py` produces plausible series from hand-set parameters. The project demonstrates a processing chain. Its figures say nothing about the real situation of any country.
 
-## Ce que fait le pipeline
+## What the pipeline does
 
-1. **Génération** : 1 908 lignes (53 pays × 36 ans), indicateurs de démocratie, stabilité, PIB, IDH et conflits
-2. **Nettoyage et variables dérivées** : score de gouvernance, indice de fragilité, évolutions sur 5 ans
-3. **Exploration** : 8 figures Plotly interactives
-4. **Clustering** : standardisation, choix de K par silhouette, KMeans, projection PCA
-5. **Restitution** : tableau de bord Streamlit
+1. **Generate**: 1,908 rows (53 countries × 36 years) of democracy, stability, GDP, HDI and conflict indicators
+2. **Clean and derive**: governance score, fragility index, five-year changes
+3. **Explore**: 8 interactive Plotly figures
+4. **Cluster**: scaling, choice of K by silhouette, KMeans, PCA projection
+5. **Present**: a Streamlit dashboard
 
-## Résultat du clustering
+## Clustering result
 
-Le score de silhouette retient **K = 2** (0,417). Les deux premiers axes de la PCA portent 85 % de la variance.
+The silhouette score selects **K = 2** (0.417). The first two PCA axes carry 85% of the variance.
 
-| Groupe | Pays | Démocratie moy. | Stabilité moy. | Conflit moy. (sur 10) |
+| Group | Countries | Mean democracy | Mean stability | Mean conflict (out of 10) |
 |---|---|---|---|---|
-| Stable | 28 | 0,71 | 0,75 | 1,9 |
-| Fragile | 25 | 0,17 | 0,20 | 6,7 |
+| Stable | 28 | 0.71 | 0.75 | 1.9 |
+| Fragile | 25 | 0.17 | 0.20 | 6.7 |
 
-KMeans numérote ses groupes au hasard. Les noms sont donc attribués après coup, selon le niveau moyen de gouvernance de chaque groupe.
+KMeans numbers its groups arbitrarily, so the names are assigned afterwards, from each group's mean governance level.
 
-## Lancer le projet
+## Run it
 
 ```bash
 git clone https://github.com/oussemalaifi/GeoPoliScope.git
 cd GeoPoliScope
 pip install -r requirements.txt
-python run_pipeline.py                  # données et 12 figures
-streamlit run streamlit_app/app.py      # tableau de bord
+python run_pipeline.py                  # data and 12 figures
+streamlit run streamlit_app/app.py      # dashboard
 ```
 
-## Organisation
+## Layout
 
 ```
-src/data/           génération et nettoyage
-src/analysis/       figures exploratoires
+src/data/           generation and cleaning
+src/analysis/       exploratory figures
 src/ml/             clustering
-streamlit_app/      tableau de bord
-outputs/figures/    12 figures HTML interactives
+streamlit_app/      dashboard
+outputs/figures/    12 interactive HTML figures
 ```
 
-## Prochaine étape
+## Next step
 
-Remplacer le générateur par des sources réelles : Banque mondiale, V-Dem, UCDP.
+Replace the generator with real sources: World Bank, V-Dem, UCDP.
 
-**Stack** : Python, pandas, scikit-learn, Plotly, Streamlit
+**Stack**: Python, pandas, scikit-learn, Plotly, Streamlit
