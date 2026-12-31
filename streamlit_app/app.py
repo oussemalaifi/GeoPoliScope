@@ -3,7 +3,7 @@ GeoPoliScope — Interactive Streamlit Dashboard
 ===============================================
 Launch:  streamlit run streamlit_app/app.py
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import sys

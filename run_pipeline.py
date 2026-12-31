@@ -11,7 +11,7 @@ Run this file to execute the full project end-to-end:
 Usage:
   python run_pipeline.py
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import sys

@@ -12,7 +12,7 @@ Generates publication-quality visualisations:
 
 All figures saved to outputs/figures/
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import pandas as pd
@@ -55,7 +55,7 @@ LAYOUT = dict(
 
 def save(fig, name: str):
     path = FIGURES / f"{name}.html"
-    fig.write_html(str(path))
+    fig.write_html(str(path), include_plotlyjs="cdn")
     print(f"  💾 {name}.html")
 
 

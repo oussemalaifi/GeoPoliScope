@@ -4,7 +4,7 @@ GeoPoliScope — Data Cleaning & Feature Engineering
 Loads raw indicators, cleans, enriches with derived features,
 and exports a model-ready dataset.
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import pandas as pd

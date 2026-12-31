@@ -14,7 +14,7 @@ Outputs:
   - outputs/figures/12_cluster_worldmap.html
   - data/processed/snapshot_clustered.csv
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import pandas as pd
@@ -47,22 +47,29 @@ LAYOUT = dict(
     margin=dict(l=60, r=40, t=70, b=60),
 )
 
-# Cluster colour palette & names (assigned post-hoc after inspecting centroids)
-CLUSTER_COLORS = {
-    0: "#FF6B6B",  # Red    – Fragile / Authoritarian
-    1: "#4ECDC4",  # Teal   – Emerging / Transitional
-    2: "#45B7D1",  # Blue   – Developing Democracies
-    3: "#96CEB4",  # Green  – Consolidated Democracies
-    4: "#FFEAA7",  # Yellow – Authoritarian Prosperous
+# KMeans numbers its clusters arbitrarily, so names are never tied to a cluster id.
+# Clusters are ranked by governance (see name_clusters) and named from that ranking,
+# from most fragile to most stable.
+TIERS = {
+    2: ["Fragile", "Stable"],
+    3: ["Fragile", "Intermediate", "Stable"],
+    4: ["Fragile", "Lower intermediate", "Upper intermediate", "Stable"],
+    5: ["Fragile", "Lower intermediate", "Intermediate", "Upper intermediate", "Stable"],
+}
+LABEL_COLORS = {
+    "Fragile":            "#FF6B6B",
+    "Lower intermediate": "#FFB86B",
+    "Intermediate":       "#FFEAA7",
+    "Upper intermediate": "#45B7D1",
+    "Stable":             "#4ECDC4",
 }
 
-CLUSTER_LABELS = {
-    0: "Fragile & Conflict-Affected",
-    1: "Transitional / Hybrid",
-    2: "Developing Democracies",
-    3: "Consolidated Liberal Democracies",
-    4: "Prosperous Autocracies",
-}
+
+def name_clusters(snap: pd.DataFrame) -> dict:
+    """Map each cluster id to a tier name, ranked on its mean governance level."""
+    cols = ["democracy_index", "political_stability", "corruption_control"]
+    order = snap.groupby("cluster_id")[cols].mean().mean(axis=1).sort_values().index
+    return dict(zip(order, TIERS[len(order)]))
 
 
 # ── Feature selection ─────────────────────────────────────────────────────────
@@ -138,7 +145,7 @@ def fig_elbow_silhouette(ks, inertias, silhouettes):
         yaxis2=dict(title="Silhouette Score", gridcolor=GRID),
     )
     path = FIGURES / "09_elbow_silhouette.html"
-    fig.write_html(str(path))
+    fig.write_html(str(path), include_plotlyjs="cdn")
     print(f"  💾 09_elbow_silhouette.html  (optimal K={chosen_k})")
     return chosen_k
 
@@ -148,8 +155,8 @@ def run_kmeans(Xs: np.ndarray, k: int, snap: pd.DataFrame):
     km = KMeans(n_clusters=k, random_state=42, n_init=15)
     snap = snap.copy()
     snap["cluster_id"] = km.fit_predict(Xs)
-    snap["cluster_label"] = snap["cluster_id"].map(CLUSTER_LABELS)
-    snap["cluster_color"] = snap["cluster_id"].map(CLUSTER_COLORS)
+    snap["cluster_label"] = snap["cluster_id"].map(name_clusters(snap))
+    snap["cluster_color"] = snap["cluster_label"].map(LABEL_COLORS)
     sil = silhouette_score(Xs, snap["cluster_id"])
     print(f"  KMeans k={k}  Silhouette={sil:.3f}")
     return snap, km
@@ -175,7 +182,7 @@ def fig_pca(Xs: np.ndarray, snap: pd.DataFrame):
             "cluster_label":      False,
             "PC1": False, "PC2": False,
         },
-        color_discrete_map={v: CLUSTER_COLORS[k] for k, v in CLUSTER_LABELS.items()},
+        color_discrete_map=LABEL_COLORS,
         size_max=14,
         symbol="cluster_label",
         title=(f"🗂️ Country Clusters — PCA Projection<br>"
@@ -190,7 +197,7 @@ def fig_pca(Xs: np.ndarray, snap: pd.DataFrame):
         legend=dict(bgcolor="#161B22", bordercolor=GRID, title="Cluster"),
     )
     path = FIGURES / "10_cluster_pca.html"
-    fig.write_html(str(path))
+    fig.write_html(str(path), include_plotlyjs="cdn")
     print("  💾 10_cluster_pca.html")
     return snap
 
@@ -223,8 +230,8 @@ def fig_radar(snap: pd.DataFrame):
             theta=cats + [cats[0]],
             fill="toself",
             name=cid,
-            line=dict(color=CLUSTER_COLORS[list(CLUSTER_LABELS.values()).index(cid)], width=2),
-            fillcolor=CLUSTER_COLORS[list(CLUSTER_LABELS.values()).index(cid)],
+            line=dict(color=LABEL_COLORS[cid], width=2),
+            fillcolor=LABEL_COLORS[cid],
             opacity=0.25,
         ))
 
@@ -240,7 +247,7 @@ def fig_radar(snap: pd.DataFrame):
         height=600,
     )
     path = FIGURES / "11_cluster_radar.html"
-    fig.write_html(str(path))
+    fig.write_html(str(path), include_plotlyjs="cdn")
     print("  💾 11_cluster_radar.html")
 
 
@@ -258,7 +265,7 @@ def fig_cluster_worldmap(snap: pd.DataFrame):
             "gdp_per_capita":     ":,.0f",
             "cluster_label":      False,
         },
-        color_discrete_map={v: CLUSTER_COLORS[k] for k, v in CLUSTER_LABELS.items()},
+        color_discrete_map=LABEL_COLORS,
         title="🌐 Country Clusters — Global Distribution",
     )
     fig.update_layout(
@@ -273,7 +280,7 @@ def fig_cluster_worldmap(snap: pd.DataFrame):
         legend=dict(bgcolor="#161B22", bordercolor=GRID, title="Cluster", x=0, y=0),
     )
     path = FIGURES / "12_cluster_worldmap.html"
-    fig.write_html(str(path))
+    fig.write_html(str(path), include_plotlyjs="cdn")
     print("  💾 12_cluster_worldmap.html")
 
 

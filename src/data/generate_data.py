@@ -4,7 +4,7 @@ GeoPoliScope — Data Generation Module
 Simulates realistic geopolitical indicators (1990–2025) for portfolio demo.
 In production: replace with actual API calls to World Bank, Freedom House, V-Dem, UCDP.
 
-Author: [Your Name]
+Author: Oussama Laifi
 """
 
 import numpy as np
